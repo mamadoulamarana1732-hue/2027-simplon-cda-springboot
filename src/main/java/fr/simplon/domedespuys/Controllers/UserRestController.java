@@ -12,6 +12,7 @@ import fr.simplon.domedespuys.view.UserView;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestControllerAdvice
@@ -46,6 +47,7 @@ public class UserRestController {
     @PutMapping("/{id}")
     @JsonView(UserView.UserDetailView.class)
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("@userVoter.canEdit(#id, authentication)")
     public User updateUser(@Valid @PathVariable String id, @RequestBody UserPutDTO dto) {
         return userService.update(id, dto);
     }
