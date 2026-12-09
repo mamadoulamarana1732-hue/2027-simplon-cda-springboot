@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 @Entity
-
 public class Image {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @JsonView(ImageView.Id.class)
@@ -34,7 +34,4 @@ public class Image {
     @JoinColumn(nullable = false)
     private Product product;
 
-    public void setUrl(String url) {
-
-    }
 }

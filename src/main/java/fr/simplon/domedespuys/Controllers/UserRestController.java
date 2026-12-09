@@ -1,9 +1,12 @@
 package fr.simplon.domedespuys.Controllers;
 
 import com.fasterxml.jackson.annotation.JsonView;
+import fr.simplon.domedespuys.dto.JwtTokenResponse;
+import fr.simplon.domedespuys.dto.LoginDTO;
 import fr.simplon.domedespuys.dto.UserPostDTO;
 import fr.simplon.domedespuys.dto.UserPutDTO;
 import fr.simplon.domedespuys.entities.User;
+import fr.simplon.domedespuys.service.JwtAuthenticationService;
 import fr.simplon.domedespuys.service.interfaces.IUserService;
 import fr.simplon.domedespuys.view.UserView;
 import jakarta.validation.Valid;
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserRestController {
 
     private final IUserService userService;
+    private final JwtAuthenticationService jwtAuthenticationService;
 
     @GetMapping("/{id}")
     @JsonView(UserView.UserDetailView.class)
@@ -30,7 +34,13 @@ public class UserRestController {
     @JsonView(UserView.UserDetailView.class)
     @ResponseStatus(HttpStatus.CREATED)
     public User createUser(@Valid @RequestBody UserPostDTO dto) {
+
         return userService.create(dto);
+    }
+
+    @PostMapping("/login")
+    public JwtTokenResponse login(@Valid @RequestBody LoginDTO dto) {
+        return jwtAuthenticationService.authenticate(dto);
     }
 
     @PutMapping("/{id}")
@@ -39,4 +49,5 @@ public class UserRestController {
     public User updateUser(@Valid @PathVariable String id, @RequestBody UserPutDTO dto) {
         return userService.update(id, dto);
     }
+
 }

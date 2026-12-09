@@ -68,7 +68,7 @@ public class AddressServiceImpl implements IAddressService {
         address.setZipCode(dto.zipCode);
         address.setCountry(dto.country);
         address.setPhone(dto.phone);
-        address.setFirstname(dto.firstName);
-        address.setLastname(dto.lastName);
+        address.setFirstName(dto.firstName);
+        address.setLastName(dto.lastName);
     }
 }

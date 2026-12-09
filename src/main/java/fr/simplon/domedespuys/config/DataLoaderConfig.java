@@ -3,10 +3,12 @@ package fr.simplon.domedespuys.config;
 import com.github.javafaker.Faker;
 import fr.simplon.domedespuys.entities.*;
 import fr.simplon.domedespuys.repositories.*;
+import fr.simplon.domedespuys.repositories.*;
 import fr.simplon.domedespuys.utils.Slugger;
 import lombok.AllArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -24,6 +26,7 @@ public class DataLoaderConfig implements CommandLineRunner {
     private ImageRepository imageRepository;
     private PurchaseRepository purchaseRepository;
     private PurchaseProductRepository purchaseProductRepository;
+    private BCryptPasswordEncoder passwordEncoder;
     private Slugger slugger;
 
     private final int NB_USERS = 200;
@@ -93,12 +96,12 @@ public class DataLoaderConfig implements CommandLineRunner {
                 optionalUser.ifPresent(address::setUser);
 
                 if (hasProbability(2, 4)) {
-                    address.setFirstname(address.getUser().getFirstname());
-                    address.setLastname(address.getUser().getLastname());
+                    address.setFirstName(address.getUser().getFirstName());
+                    address.setLastName(address.getUser().getLastName());
                     address.setPhone(address.getUser().getPhone());
                 } else {
-                    address.setFirstname(faker.name().firstName());
-                    address.setLastname(faker.name().lastName());
+                    address.setFirstName(faker.name().firstName());
+                    address.setLastName(faker.name().lastName());
                     address.setPhone(faker.phoneNumber().phoneNumber());
                 }
 
@@ -119,11 +122,19 @@ public class DataLoaderConfig implements CommandLineRunner {
 
             for (int i = 0; i < NB_USERS; i++) {
                 User user = new User();
-                user.setFirstname(faker.name().firstName());
-                user.setLastname(faker.name().lastName());
-                String email = faker.internet().emailAddress((user.getFirstname() + "." + user.getLastname()).toLowerCase());
+                user.setFirstName(faker.name().firstName());
+                user.setLastName(faker.name().lastName());
+                String email = faker.internet().emailAddress((user.getFirstName() + "." + user.getLastName()).toLowerCase());
                 user.setEmail(email);
-                user.setPassword(faker.internet().password(12, 20));
+                String role = "[\"ROLE_USER\"]";
+                if (i == 1) {
+                    role = "[\"ROLE_USER\", \"ROLE_ADMIN\"]";
+                    user.setFirstName("Admin");
+                    user.setLastName("Admin");
+                    user.setEmail("admin@domedespuys.fr");
+                }
+                user.setRoles(role);
+                user.setPassword(passwordEncoder.encode("123"));
                 if (hasProbability(2, 3)) {
                     user.setPhone(faker.phoneNumber().phoneNumber());
                 }
@@ -250,20 +261,20 @@ public class DataLoaderConfig implements CommandLineRunner {
         Optional<Product> productOptional = productRepository.findById(faker.number().numberBetween(1L, 300L));
         productOptional.ifPresent(purchaseProduct::setProduct);
 
-        Float priceProduct = purchaseProduct.getProduct().getPrice();
+        float priceProduct = purchaseProduct.getProduct().getPrice();
         purchaseProduct.setPrice(priceProduct);
         if (hasProbability(1, 6)) {
-            purchaseProduct.setPrice((float) (priceProduct * 1.2));
+            purchaseProduct.setPrice((float)(priceProduct * 1.2));
         }
 
         purchaseProductRepository.save(purchaseProduct);
     }
 
-    private Product getProduct(Faker faker, String label, String description, int price) {
+    private Product getProduct(Faker faker, String label, String description, float price) {
         Product product = new Product();
         product.setLabel(label);
         product.setCreatedAt(getRandomDate(faker, 0, 10));
-        product.setPrice((float) price);
+        product.setPrice(price);
         product.setSlug(slugger.slugify(label));
         product.setDescription(description);
         return product;

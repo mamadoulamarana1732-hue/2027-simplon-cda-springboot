@@ -10,7 +10,7 @@ import java.util.List;
 
 @Data
 @Entity
-public class Brand {
+public class Brand implements SluggerInterface{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @JsonView(BrandView.Id.class)
@@ -32,4 +32,9 @@ public class Brand {
     @JsonView(BrandView.Products.class)
     private List<Product> products = new ArrayList<>();
 
+
+    @Override
+    public String getFields() {
+        return label;
+    }
 }

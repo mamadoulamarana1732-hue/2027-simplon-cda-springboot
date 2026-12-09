@@ -1,53 +1,82 @@
 package fr.simplon.domedespuys.entities;
 
-import com.fasterxml.jackson.annotation.JsonView;
-import fr.simplon.domedespuys.view.PurchaseProductView;
-import fr.simplon.domedespuys.view.UserView;
+
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
-import java.util.Date;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
-@Setter
-@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
 @Entity
-public class User {
+public class User implements UserDetails {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @JsonView(UserView.Id.class)
     private Long id;
 
-    @OneToMany(mappedBy = "user")
-    List<Purchase> purchases;
+    @Column(nullable = false, length = 80)
+    private String firstName;
 
-    @OneToMany(mappedBy = "user")
-    List<Purchase> addresses;
+    @Column(nullable = false, length = 80)
+    private String lastName;
 
-    @Column(nullable = false, unique = true, length = 255)
-    @JsonView(UserView.Email.class)
+    @Column(nullable = false, length = 80)
     private String email;
 
-    @Column(nullable = false, length = 255)
-    @JsonView(UserView.Password.class)
+    @Column(nullable = false, length = 80)
     private String password;
 
-    @Column(nullable = false, length = 100)
-    @JsonView(UserView.Firstname.class)
-    private String firstname;
-
-    @Column(nullable = false, length = 100)
-    @JsonView(UserView.Lastname.class)
-    private String lastname;
-
     @Column(length = 20)
-    @JsonView(UserView.Phone.class)
     private String phone;
 
-    @Column(nullable = false, updatable = false)
-    @JsonView(UserView.CreatedAt.class)
+    @Column(nullable = false)
+    private String roles;
+
+    @Column(nullable = false)
+    @CreationTimestamp
     private LocalDateTime createdAt;
 
+    @OneToMany(mappedBy = "user")
+    private List<Purchase> purchases = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user")
+    private List<Address> addresses = new ArrayList<>();
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        String cleanedRoles = getRoles()
+                .replace("[", "")
+                .replace("]", "")
+                .replace("\"", "");
+
+        for (String role : cleanedRoles.split(",")) {
+            String trimmedRole = role.trim();
+            if (!trimmedRole.isEmpty()) {
+                authorities.add(new SimpleGrantedAuthority(trimmedRole));
+            }
+        }
+        return authorities;
+    }
+
+    @Override
+    public String getUsername() {
+        return email;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
+    }
 }

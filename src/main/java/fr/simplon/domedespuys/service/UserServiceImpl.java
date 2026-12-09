@@ -6,53 +6,59 @@ import fr.simplon.domedespuys.entities.User;
 import fr.simplon.domedespuys.repositories.UserRepository;
 import fr.simplon.domedespuys.service.interfaces.IUserService;
 import lombok.AllArgsConstructor;
+import org.jspecify.annotations.NonNull;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
 
 @Service
 @AllArgsConstructor
 public class UserServiceImpl implements IUserService {
-    private final UserRepository userRepository;
 
-    @Override
-    public User getById(String id) {
-        return userRepository.findById(Long.parseLong(id)).orElse(null);
-    }
+    private UserRepository userRepository;
+    private BCryptPasswordEncoder passwordEncoder;
+
     @Override
     public User create(UserPostDTO dto) {
         User user = new User();
+        user.setRoles("[\"ROLE_USER\"]");
         user.setEmail(dto.email);
-        user.setLastname(dto.lastname);
-        user.setFirstname(dto.firstname);
-        user.setPassword(dto.password);
-        //récupération de la date en temps reel
-        LocalDateTime date = LocalDateTime.now();
-        user.setCreatedAt(date);
-        userRepository.saveAndFlush(user);
-        return user;
+        user.setFirstName(dto.firstname);
+        user.setLastName(dto.lastname);
+        user.setPassword(passwordEncoder.encode(dto.password));
+        return userRepository.saveAndFlush(user);
     }
+
     @Override
     public boolean delete(String id) {
         return false;
     }
 
-
+    @Override
+    public User getById(String id) {
+        return userRepository
+                .findById(Long.valueOf(id))
+                .orElse(null);
+    }
 
     @Override
     public User update(String id, UserPutDTO dto) {
-        User user = getById(id);
-        if (user != null){
-            user.setLastname(dto.lastname);
-            user.setFirstname(dto.firstname);
-            user.setPhone(dto.phone);
-            userRepository.saveAndFlush(user);
+        return null;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(@NonNull String username) {
+        User user;
+        try {
+            Long id =  Long.valueOf(username);
+            user = userRepository.findById(id)
+                    .orElseThrow(() -> new UsernameNotFoundException(username));
+        } catch (Exception e) {
+            user = userRepository.findByEmail(username)
+                    .orElseThrow(() -> new UsernameNotFoundException(username));
         }
         return user;
     }
 
-    @Override
-    public User update(String id, UserPostDTO dto) {
-        return null;
-    }
 }

@@ -11,7 +11,7 @@ import java.util.List;
 
 @Entity
 @Data
-public class Product {
+public class Product implements SluggerInterface{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -63,5 +63,8 @@ public class Product {
     }
 
 
-
+    @Override
+    public String getFields() {
+        return brand.getLabel() + " "+ label;
+    }
 }
