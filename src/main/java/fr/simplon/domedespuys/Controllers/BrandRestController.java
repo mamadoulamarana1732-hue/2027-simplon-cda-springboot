@@ -2,15 +2,16 @@ package fr.simplon.domedespuys.Controllers;
 
 import com.fasterxml.jackson.annotation.JsonView;
 import fr.simplon.domedespuys.dto.BrandDTO;
+import fr.simplon.domedespuys.dto.PageResponse;
 import fr.simplon.domedespuys.entities.Brand;
 import fr.simplon.domedespuys.service.interfaces.IBrandService;
 import fr.simplon.domedespuys.view.BrandView;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @AllArgsConstructor
@@ -21,10 +22,15 @@ public class BrandRestController {
 
     @GetMapping
     @JsonView(BrandView.BrandListView.class)
+    public PageResponse<Brand> getBrandList(@PageableDefault(size = 20, sort = "title") Pageable pageable) {
+        return PageResponse.of(brandService.getCollection(pageable));
+    }
+   /* @GetMapping
+    @JsonView(BrandView.BrandListView.class)
     public List<Brand> getBrands() {
         return brandService.getCollection();
     }
-
+*/
     @GetMapping("/{id}")
     @JsonView(BrandView.BrandDetailView.class)
     public Brand getBrandById(@PathVariable String id) {

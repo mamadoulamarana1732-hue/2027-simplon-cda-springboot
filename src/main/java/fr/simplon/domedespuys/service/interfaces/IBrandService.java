@@ -10,4 +10,5 @@ public interface IBrandService extends
         IGetItem<Brand>,
         IDelete
 {
+
 }

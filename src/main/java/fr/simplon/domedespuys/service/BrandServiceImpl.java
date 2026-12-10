@@ -6,6 +6,8 @@ import fr.simplon.domedespuys.repositories.BrandRepository;
 import fr.simplon.domedespuys.service.interfaces.IBrandService;
 import fr.simplon.domedespuys.utils.Slugger;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,9 +20,10 @@ public class BrandServiceImpl implements IBrandService {
     private Slugger slugger;
 
     @Override
-    public List<Brand> getCollection() {
-        return brandRepository.findAll();
+    public Page<Brand> getCollection(Pageable pageable) {
+        return brandRepository.findAll(pageable);
     }
+
 
     @Override
     public Brand create(BrandDTO dto) {
@@ -62,5 +65,6 @@ public class BrandServiceImpl implements IBrandService {
        // brand.setSlug(slugger.slugify(dto.label));
         brandRepository.saveAndFlush(brand);
     }
+
 
 }
