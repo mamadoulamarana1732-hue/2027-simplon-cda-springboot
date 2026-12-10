@@ -3,6 +3,7 @@ package fr.simplon.domedespuys.Controllers;
 import com.fasterxml.jackson.annotation.JsonView;
 import fr.simplon.domedespuys.dto.AddressDTO;
 import fr.simplon.domedespuys.entities.Address;
+import fr.simplon.domedespuys.exception.InvalidFileException;
 import fr.simplon.domedespuys.service.interfaces.IAddressService;
 import fr.simplon.domedespuys.view.AddressView;
 import jakarta.validation.Valid;
@@ -24,7 +25,7 @@ public class AddressRestController {
 
     @DeleteMapping("/{id}")
     @JsonView(AddressView.AddressDetailView.class)
-    public boolean delete(@PathVariable String id) {
+    public boolean delete(@PathVariable String id) throws InvalidFileException {
         return addressService.delete(id);
     }
 

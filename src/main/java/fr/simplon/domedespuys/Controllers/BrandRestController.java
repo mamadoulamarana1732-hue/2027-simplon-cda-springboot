@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonView;
 import fr.simplon.domedespuys.dto.BrandDTO;
 import fr.simplon.domedespuys.dto.PageResponse;
 import fr.simplon.domedespuys.entities.Brand;
+import fr.simplon.domedespuys.exception.InvalidFileException;
 import fr.simplon.domedespuys.service.interfaces.IBrandService;
 import fr.simplon.domedespuys.view.BrandView;
 import jakarta.validation.Valid;
@@ -53,7 +54,7 @@ public class BrandRestController {
 
     @DeleteMapping("/{id}")
     @JsonView(BrandView.BrandDetailView.class)
-    public boolean delete(@PathVariable String id) {
+    public boolean delete(@PathVariable String id) throws InvalidFileException {
         return brandService.delete(id);
     }
 
